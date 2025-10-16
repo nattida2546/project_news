@@ -76,7 +76,7 @@
                     {{-- 📝 เนื้อหาข่าว --}}
                    <div class="news-content">
                     {!! nl2br(e($news->content)) !!}
-                </div>
+                     </div>
 
                     {{-- 🖼️ แกลเลอรี่ภาพ --}}
                     @if(!empty($news->activity_images))
