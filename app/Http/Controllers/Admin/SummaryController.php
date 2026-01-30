@@ -52,7 +52,6 @@ class SummaryController extends Controller
             'นวัตกรรม',
             'กิจกรรม',
             'ทุนวิจัย',
-            'ทุนการศึกษา',
         ];
 
         return view('admin.summary.index', [

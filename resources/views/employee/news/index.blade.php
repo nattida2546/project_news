@@ -5,11 +5,12 @@
     <h4 class="text-white mb-0">
         <i class="fas fa-newspaper me-2"></i> ข่าวทั้งหมด
     </h4>
-    <a href="{{ route('employee.news.create') }}" class="btn btn-light text-dark fw-bold">
+    <a href="{{ route('employee.news.create') }}"  class="btn btn-light text-success fw-bold btn-sm px-3 py-1">
         + เพิ่มข่าวใหม่
     </a>
 </div>
 
+{{-- 🔍 กล่องค้นหา --}}
 <div class="card shadow-sm mb-4">
     <div class="card-header bg-light">
         <i class="fas fa-search"></i> ค้นหาข่าว
@@ -23,15 +24,13 @@
                            value="{{ request('search') }}">
                 </div>
                 <div class="col-md-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-search"></i> ค้นหา
-                        </button>
-                        <a href="{{ route('employee.news.index') }}" class="btn btn-secondary w-100">
-                            <i class="fas fa-undo"></i> ล้าง
-                        </a>
-                    </div>
-               
-                
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> ค้นหา
+                    </button>
+                    <a href="{{ route('employee.news.index') }}" class="btn btn-secondary w-100">
+                        <i class="fas fa-undo"></i> ล้าง
+                    </a>
+                </div>
             </div>
         </form>
     </div>
@@ -65,11 +64,16 @@
                 </thead>
                 <tbody>
                     @forelse ($news as $item)
+                        @php
+                            // ✅ แปลง JSON สาขาออกมาเป็น Array
+                            $majors = !empty($item->target_major) ? json_decode($item->target_major, true) : [];
+                        @endphp
+
                         <tr>
                             {{-- 🔢 ลำดับ --}}
-                            <td>{{ $loop->iteration + ($news->currentPage()-1)*$news->perPage() }}</td>
+                            <td>{{ $loop->iteration + ($news->currentPage() - 1) * $news->perPage() }}</td>
 
-                            {{-- 🖼️ รูปภาพหรือข้อความแทน --}}
+                            {{-- 🖼️ รูปภาพ --}}
                             <td>
                                 @if($item->image)
                                     <img src="{{ asset('storage/' . $item->image) }}" 
@@ -97,8 +101,8 @@
 
                             {{-- 🎓 สาขาที่ส่งถึง --}}
                             <td>
-                                @if($item->target_major)
-                                    @foreach(json_decode($item->target_major, true) as $major)
+                                @if(!empty($majors))
+                                    @foreach($majors as $major)
                                         <span class="badge bg-secondary mb-1">{{ $major }}</span><br>
                                     @endforeach
                                 @else

@@ -14,14 +14,13 @@ class SummaryController extends Controller
     {
         $user = Auth::user();
 
-        // 🧭 ดึงหมวดข่าวตามแผนกพนักงาน
         $category = match ($user->department) {
             'ประชาสัมพันธ์' => 'ประชาสัมพันธ์',
             'งานวิจัย' => 'งานวิจัย',
             'บริการวิชาการ' => 'บริการวิชาการ',
             'นวัตกรรม' => 'นวัตกรรม',
             'กิจกรรม' => 'กิจกรรม',
-            'ทุนการศึกษา' => 'ทุนการศึกษา',
+            'ทุนวิจัย' => 'ทุนวิจัย',
             default => null,
         };
 
@@ -29,7 +28,6 @@ class SummaryController extends Controller
             abort(403, 'คุณไม่มีสิทธิ์เข้าถึงข่าวในระบบ');
         }
 
-        // 📅 เดือนและปี
         $months = [
             1 => 'มกราคม', 2 => 'กุมภาพันธ์', 3 => 'มีนาคม',
             4 => 'เมษายน', 5 => 'พฤษภาคม', 6 => 'มิถุนายน',
@@ -42,7 +40,6 @@ class SummaryController extends Controller
         $selectedYear = $request->get('year', Carbon::now()->year);
         $search = $request->get('search');
 
-        // 🔍 คิวรีเฉพาะข่าวของพนักงานคนนั้น
         $query = News::with('employee')
             ->where('employee_id', $user->id)
             ->where('category', $category)

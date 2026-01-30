@@ -1,9 +1,9 @@
 @extends('layouts.employee')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background-color:#182ba7;">
+<div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded shadow-sm" style="background-color:#182ba7;">
     <h4 class="text-white mb-0">จัดการแบนเนอร์ของคุณ</h4>
-    <a href="{{ route('employee.banners.create') }}" class="btn btn-light text-success fw-bold">
+    <a href="{{ route('employee.banners.create') }}" class="btn btn-light text-success fw-bold btn-sm px-3 py-1">
         + เพิ่มแบนเนอร์ใหม่
     </a>
 </div>
@@ -15,37 +15,60 @@
 <div class="card shadow-sm">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover align-middle text-center">
-                <thead class="table-light">
+            <table class="table table-bordered align-middle text-center">
+                <thead class="table-primary align-middle">
                     <tr>
-                        <th>รูปภาพ</th>
-                        <th>ข้อความกำกับ</th>
-                        <th>ลิงก์</th>
-                        <th>ระยะเวลาแสดงผล</th>
-                        <th>สถานะ</th>
-                        <th>จัดการ</th>
+                        <th style="width: 15%;">รูปภาพ</th>
+                        <th style="width: 20%;">ข้อความกำกับ</th>
+                        <th style="width: 20%;">ลิงก์</th>
+                        <th style="width: 20%;">ระยะเวลาแสดงผล</th>
+                        <th style="width: 10%;">สถานะ</th>
+                        <th style="width: 8%;">จัดการ</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($banners as $banner)
                     <tr>
+                        {{-- ✅ รูปภาพ --}}
                         <td>
                             <img src="{{ asset('storage/' . $banner->image_path) }}" 
                                  alt="{{ $banner->alt_text }}" 
-                                 class="img-thumbnail" 
-                                 style="height: 60px; width: auto; object-fit: cover;">
+                                 class="img-thumbnail shadow-sm"
+                                 style="max-height: 60px; width: auto; object-fit: cover;">
                         </td>
-                        <td>{{ $banner->alt_text ?? '-' }}</td>
-                        <td>{{ $banner->link_url ?? '-' }}</td>
-                        <td>
-                            @if($banner->start_date)
-                                {{ \Carbon\Carbon::parse($banner->start_date)->format('d/m/Y') }}
-                                -
-                                {{ $banner->end_date ? \Carbon\Carbon::parse($banner->end_date)->format('d/m/Y') : 'ไม่มีกำหนด' }}
+
+                        {{-- ✅ ข้อความกำกับ --}}
+                        <td style="white-space: normal; word-wrap: break-word; font-size: 0.9rem;">
+                            {{ $banner->alt_text ?? '-' }}
+                        </td>
+
+                        {{-- ✅ ลิงก์ --}}
+                        <td style="white-space: normal; word-break: break-all; font-size: 0.9rem;">
+                            @if($banner->link_url)
+                                <a href="{{ $banner->link_url }}" target="_blank" class="text-decoration-none text-primary">
+                                    {{ $banner->link_url }}
+                                </a>
                             @else
-                                ไม่มีกำหนด
+                                -
                             @endif
                         </td>
+
+                        {{-- ✅ ช่วงเวลาแสดงผล --}}
+                        <td style="white-space: normal; font-size: 0.9rem;">
+                            @if($banner->start_date)
+                                <div>
+                                    <strong>เริ่ม:</strong> {{ \Carbon\Carbon::parse($banner->start_date)->format('d/m/Y') }}
+                                </div>
+                                <div>
+                                    <strong>สิ้นสุด:</strong>
+                                    {{ $banner->end_date ? \Carbon\Carbon::parse($banner->end_date)->format('d/m/Y') : 'ไม่มีกำหนด' }}
+                                </div>
+                            @else
+                                <span class="text-muted">ไม่มีกำหนดเวลา</span>
+                            @endif
+                        </td>
+
+                        {{-- ✅ สถานะ --}}
                         <td>
                             @if (!$banner->is_active)
                                 <span class="badge bg-secondary">ปิดใช้งาน</span>
@@ -57,22 +80,30 @@
                                 <span class="badge bg-success">กำลังแสดงผล</span>
                             @endif
                         </td>
-                        <td>
-                            <a href="{{ route('employee.banners.edit', $banner->id) }}" 
-                               class="btn btn-warning btn-sm text-dark">แก้ไข</a>
 
-                            <form action="{{ route('employee.banners.destroy', $banner->id) }}" 
-                                  method="POST" class="d-inline"
-                                  onsubmit="return confirm('ต้องการลบแบนเนอร์นี้หรือไม่?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">ลบ</button>
-                            </form>
+                        {{-- ✅ ปุ่มจัดการ --}}
+                        <td style="width: 8%;">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <a href="{{ route('employee.banners.edit', $banner->id) }}" 
+                                   class="btn btn-warning btn-sm text-dark fw-bold px-2 py-1"
+                                   style="font-size: 0.8rem;">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ route('employee.banners.destroy', $banner->id) }}" 
+                                      method="POST" onsubmit="return confirm('ต้องการลบแบนเนอร์นี้หรือไม่?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm fw-bold px-2 py-1"
+                                            style="font-size: 0.8rem;">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center">ยังไม่มีแบนเนอร์ของคุณ</td>
+                        <td colspan="6" class="text-center py-4 text-muted">ยังไม่มีแบนเนอร์ของคุณ</td>
                     </tr>
                     @endforelse
                 </tbody>

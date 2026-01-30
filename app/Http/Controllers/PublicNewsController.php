@@ -20,7 +20,7 @@ class PublicNewsController extends Controller
             })
             ->latest()->get();
 
-        $categoriesToShow = ['ประชาสัมพันธ์', 'งานวิจัย', 'บริการวิชาการ', 'นวัตกรรม', 'กิจกรรม', 'ทุนการศึกษา'];
+        $categoriesToShow = ['ประชาสัมพันธ์', 'งานวิจัย', 'บริการวิชาการ', 'นวัตกรรม', 'กิจกรรม', 'ทุนวิจัย'];
         $newsByCategory = [];
         foreach ($categoriesToShow as $category) {
             $newsByCategory[$category] = News::where('category', $category)->latest()->take(3)->get();
@@ -31,6 +31,16 @@ class PublicNewsController extends Controller
 
     public function show(News $news)
     {
+        // ✅ ป้องกันการนับซ้ำใน session เดียวกัน
+        $sessionKey = 'viewed_news_' . $news->id;
+
+        if (!session()->has($sessionKey)) {
+            // ✅ เพิ่มยอดเข้าชม 1 ครั้ง
+            $news->increment('views');
+            session([$sessionKey => true]);
+        }
+
+        // ✅ ข่าวอื่น ๆ ที่แสดงเพิ่มเติม
         $featuredNews = News::where('id', '!=', $news->id)->latest()->take(3)->get();
         $announcementNews = News::where('category', 'ประชาสัมพันธ์')
             ->where('id', '!=', $news->id)

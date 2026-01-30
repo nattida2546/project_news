@@ -74,9 +74,10 @@
                         class="rounded-circle mb-2"
                         style="object-fit: cover;">
                 @else
-                    <img src="https://placehold.co/100x100/EFEFEF/AAAAAA?text=U"
-                        alt="no image" width="100" height="100"
-                        class="rounded-circle mb-2">
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                        alt="default profile" width="100" height="100"
+                        class="rounded-circle mb-2"
+                        style="object-fit: cover;">
                 @endif
                 <div>
                     <span class="fw-bold">{{ Auth::user()->firstname ?? 'Employee' }}</span>
@@ -99,7 +100,7 @@
         'บริการวิชาการ' => 'บริการวิชาการ',
         'นวัตกรรม'       => 'นวัตกรรม',
         'กิจกรรม'        => 'กิจกรรม',
-        'ทุนการศึกษา'       => 'ทุนการศึกษา',
+        'ทุนวิจัย'       => 'ทุนวิจัย',
     ];
     $userDept = Auth::user()->department ?? null;
     $category = $deptCategoryMap[$userDept] ?? null;
@@ -112,27 +113,26 @@
 </a>
 @endif
 
-
-            <!-- ✅ แบนเนอร์ -->
             <a href="{{ route('employee.banners.index') }}" 
                class="{{ Request::is('employee/banners*') ? 'active' : '' }}">
                 <i class="fas fa-tags fa-fw me-2"></i> จัดการแบนเนอร์
             </a>
 
-            <!-- ✅ เอกสาร -->
             <a href="{{ route('employee.documents.index') }}" 
                class="{{ Request::is('employee/documents*') ? 'active' : '' }}">
                 <i class="fas fa-database fa-fw me-2"></i> คลังข้อมูล
             </a>
 
-            <!-- ✅ สรุปข่าว -->
             <a href="{{ route('employee.summary.index') }}" 
                class="{{ Request::is('employee/summary*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt fa-fw me-2"></i> คลังข่าว
             </a>
+
+            <a href="{{ route('profile.show') }}" class="{{ Request::is('profile') ? 'active' : '' }}">
+                <i class="fas fa-gear fa-fw me-2"></i> ตั้งค่าโปรไฟล์
+            </a>
         </div>
 
-        <!-- Logout -->
         <div class="logout-container">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -143,7 +143,6 @@
         </div>
     </div>
 
-    <!-- Main Content -->
     <main class="main-content">
         <div class="content-wrapper">
             @yield('content')

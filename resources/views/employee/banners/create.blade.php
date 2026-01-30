@@ -32,7 +32,7 @@
                 <button type="button" id="add_banner_image_btn" class="btn btn-sm btn-outline-primary mt-2">
                     <i class="fas fa-plus"></i> เพิ่มรูปภาพ
                 </button>
-                 <small class="form-text text-muted d-block">แนะนำขนาด 1920x1080 pixels</small>
+                 <small class="form-text text-muted d-block">แนะนำขนาด 1280x400 pixels</small>
             </div>
 
             <div class="row mb-3">

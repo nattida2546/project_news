@@ -14,7 +14,7 @@
             display: flex;
         }
 
-        /* ✅ sidebar fix */
+        /* sidebar fix */
         .sidebar {
             width: 250px;
             background: #601010;
@@ -23,11 +23,11 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            height: 100vh;      /* สูงเต็มหน้าจอ */
-            position: fixed;    /* fix ซ้าย */
+            height: 100vh;
+            position: fixed;
             top: 0;
             left: 0;
-            overflow-y: auto;   /* scroll ถ้าเมนูยาว */
+            overflow-y: auto;
         }
 
         .sidebar a {
@@ -51,7 +51,7 @@
 
         .main-content {
             flex-grow: 1;
-            margin-left: 250px; /* ✅ ชดเชย sidebar */
+            margin-left: 250px;
             display: flex;
             flex-direction: column;
         }
@@ -70,7 +70,7 @@
 </head>
 <body>
 
-    <!-- Sidebar -->
+    
     <div class="sidebar p-3">
         <div>
             <div class="text-center mb-4">
@@ -80,36 +80,42 @@
                         class="rounded-circle mb-2" 
                         style="object-fit: cover;">
                 @else
-                    <img src="https://placehold.co/100x100/EFEFEF/AAAAAA?text=U" 
-                        alt="no image" width="100" height="100" 
-                        class="rounded-circle mb-2">
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" 
+                        alt="default profile" width="100" height="100" 
+                        class="rounded-circle mb-2" 
+                        style="object-fit: cover;">
                 @endif
                 <div>
                     <span>{{ Auth::user()->name ?? Auth::user()->firstname ?? 'Dean' }}</span>
                 </div>
             </div>
+
             <a href="{{ route('dean.dashboard') }}" class="{{ Request::is('dean/dashboard*') ? 'active' : '' }}">
                 <i class="fas fa-chart-line fa-fw me-2"></i> รายงานคำร้อง
             </a>
+
+
             <a href="{{ route('dean.requests.index') }}" class="{{ Request::is('dean/requests*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt fa-fw me-2"></i> คำร้อง
             </a>
+
+            <a href="{{ route('profile.show') }}" class="{{ Request::is('profile') ? 'active' : '' }}">
+                <i class="fas fa-gear fa-fw me-2"></i> ตั้งค่าโปรไฟล์
+            </a>
         </div>
 
+    
         <div class="logout-container">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-danger w-100">
-            <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
-        </button>
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
             </form>
         </div>
-
-        
     </div>
-    
 
-    <!-- Main Content -->
+
     <main class="main-content">
         <div class="content-wrapper">
             @yield('content')

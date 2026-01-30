@@ -40,7 +40,6 @@ class NewsController extends Controller
         return view('admin.news.category', compact('news', 'category', 'categories'));
     }
 
-    /** 📚 รายชื่อหมวดหมู่ข่าว */
     private function getCategoryList()
     {
         return [
@@ -49,7 +48,7 @@ class NewsController extends Controller
             'บริการวิชาการ' => ['อบรมเชิงปฏิบัติการ', 'บริการให้คำปรึกษา'],
             'นวัตกรรม' => ['ผลงานนวัตกรรม', 'ภาคอุตสาหกรรม'],
             'กิจกรรม' => ['กิจกรรมนักศึกษา', 'กิจกรรมบุคลากร'],
-            'ทุนการศึกษา' => ['ทุนวิจัย', 'ทุนการศึกษา'],
+            'ทุนวิจัย' => ['ทุนวิจัย'],
         ];
     }
 
@@ -59,27 +58,42 @@ class NewsController extends Controller
         $categories = $this->getCategoryList();
         $selectedCategory = $request->get('category');
         $news = new News();
-        return view('admin.news.create', compact('categories', 'selectedCategory', 'news'));
+        $majors = ['วิศวกรรมคอมพิวเตอร์', 'วิศวกรรมไฟฟ้า'];
+        return view('admin.news.create', compact('categories', 'selectedCategory', 'news', 'majors'));
     }
 
-    /** 💾 เพิ่มข่าวใหม่ + ส่งเมล + ตั้งเวลาแจ้งเตือนก่อนหมดเขต */
+    /** 💾 เพิ่มข่าวใหม่ + ส่งเมลทีละฉบับ + ตั้งเวลาแจ้งเตือนก่อนหมดเขต */
     public function store(Request $request)
     {
-        $request->validate([
+        $rules = [
             'title' => 'required|string|max:255',
             'category' => 'required|string',
             'subcategory' => 'nullable|string',
             'content' => 'required|string',
+            'target_major' => 'nullable|array|max:2',
+            'target_major.*' => 'in:วิศวกรรมคอมพิวเตอร์,วิศวกรรมไฟฟ้า',
             'fund_deadline' => 'nullable|date',
             'document_file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx|max:20480',
             'image' => 'nullable|image',
             'activity_images.*' => 'nullable|image',
-        ]);
+        ];
+
+        if (in_array($request->category, ['กิจกรรม', 'ทุนการศึกษา'])) {
+            $rules['event_start_date'] = 'required|date';
+            $rules['event_end_date'] = 'required|date|after_or_equal:event_start_date';
+        }
+
+        $request->validate($rules);
 
         $data = $request->except(['document_file', 'image', 'activity_images']);
         $data['employee_id'] = Auth::id() ?? 1;
 
-        // ✅ รูปภาพหลัก
+        // ✅ เก็บสาขาเป็น JSON
+        $data['target_major'] = $request->filled('target_major')
+            ? json_encode($request->target_major, JSON_UNESCAPED_UNICODE)
+            : json_encode(['วิศวกรรมคอมพิวเตอร์', 'วิศวกรรมไฟฟ้า'], JSON_UNESCAPED_UNICODE); 
+
+        // ✅ รูปหลัก
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('news_images', 'public');
         }
@@ -101,7 +115,7 @@ class NewsController extends Controller
             ]);
         }
 
-        // ✅ รูปกิจกรรม
+        // ✅ อัปโหลดภาพกิจกรรม
         if ($request->hasFile('activity_images')) {
             $paths = [];
             foreach ($request->file('activity_images') as $img) {
@@ -113,19 +127,24 @@ class NewsController extends Controller
         // ✅ บันทึกข่าว
         $news = News::create($data);
 
-        // ✅ ส่งเมลทันที (กิจกรรม / ทุน)
-        if (in_array($news->category, ['กิจกรรม', 'ทุนวิจัย', 'ทุนการศึกษา'])) {
-            $students = Student::where('is_active', true)->get();
+        // ✅ ส่งเมลทีละฉบับ (กิจกรรม / ทุน)
+        if (in_array($news->category, ['กิจกรรม', 'ทุนวิจัย'])) {
+
+            $targetMajors = json_decode($news->target_major, true) ?? ['วิศวกรรมคอมพิวเตอร์', 'วิศวกรรมไฟฟ้า'];
+
+            $students = Student::where('is_active', true)
+                ->whereIn('major', $targetMajors)
+                ->get(['email', 'major']);
 
             foreach ($students as $student) {
                 try {
                     Mail::to($student->email)->send(new NewsMail(
                         $news->title,
                         strip_tags(Str::limit($news->content, 250)),
-                        route('public.news.show', $news->id)
+                        route('public.news.show', $news->id),
+                        $student->major
                     ));
-
-                    sleep(2); // ส่งเว้นระยะ 2 วินาทีต่อ 1 ฉบับ
+                    sleep(2);
                 } catch (\Throwable $e) {
                     \Log::error("❌ ส่งเมลไม่สำเร็จ: {$student->email} | " . $e->getMessage());
                     continue;
@@ -134,7 +153,7 @@ class NewsController extends Controller
         }
 
         // ✅ ตั้งเวลาแจ้งเตือนก่อนหมดเขต 1 วัน
-        if (in_array($news->category, ['ทุนวิจัย', 'ทุนการศึกษา']) && $request->filled('fund_deadline')) {
+        if (in_array($news->category, ['ทุนวิจัย']) && $request->filled('fund_deadline')) {
             $deadline = Carbon::parse($request->fund_deadline);
             $notifyDate = $deadline->copy()->subDay();
 
@@ -143,15 +162,31 @@ class NewsController extends Controller
                     'news_id' => $news->id,
                     'send_at' => $notifyDate,
                     'subject' => '📢 เตือนใกล้หมดเขตทุน: ' . $news->title,
-                    'content' => "ทุน \"{$news->title}\" จะหมดเขตในวันที่ " . 
-                                 $deadline->format('d/m/Y') . "\nคลิกดูรายละเอียดเพิ่มเติม: " . 
-                                 route('public.news.show', $news->id),
+                    'content' => "ทุน \"{$news->title}\" จะหมดเขตในวันที่ " .
+                        $deadline->format('d/m/Y') . "\nคลิกดูรายละเอียดเพิ่มเติม: " .
+                        route('public.news.show', $news->id),
+                ]);
+            }
+        }
+
+        if (in_array($news->category, ['กิจกรรม']) && $request->filled('fund_deadline')) {
+            $deadline = Carbon::parse($request->fund_deadline);
+            $notifyDate = $deadline->copy()->subDay();
+
+            if ($notifyDate->isFuture()) {
+                ScheduledEmail::create([
+                    'news_id' => $news->id,
+                    'send_at' => $notifyDate,
+                    'subject' => '📢 เตือนใกล้หมดเขตกิจกรรม: ' . $news->title,
+                    'content' => "กิจกรรม \"{$news->title}\" จะหมดเขตในวันที่ " .
+                        $deadline->format('d/m/Y') . "\nคลิกดูรายละเอียดเพิ่มเติม: " .
+                        route('public.news.show', $news->id),
                 ]);
             }
         }
 
         return redirect()->route('admin.news.category', $request->category)
-            ->with('success', 'เพิ่มข่าวสำเร็จ และตั้งเวลาแจ้งเตือนก่อนหมดเขตแล้ว');
+            ->with('success', 'เพิ่มข่าวสำเร็จ และส่งอีเมลตามสาขาที่เลือกเรียบร้อยแล้ว');
     }
 
     /** ✏️ แก้ไขข่าว */
@@ -160,7 +195,8 @@ class NewsController extends Controller
         $categories = $this->getCategoryList();
         $category = $news->category;
         $subcategories = $categories[$category] ?? [];
-        return view('admin.news.edit', compact('news', 'categories', 'category', 'subcategories'));
+        $majors = ['วิศวกรรมคอมพิวเตอร์', 'วิศวกรรมไฟฟ้า'];
+        return view('admin.news.edit', compact('news', 'categories', 'category', 'subcategories', 'majors'));
     }
 
     /** 🔁 อัปเดตข่าว */

@@ -3,7 +3,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background-color:#ff69b4;">
     <h4 class="text-white mb-0">ข่าวทั้งหมดล่าสุด</h4>
-    <a href="{{ route('admin.news.create') }}" class="btn btn-light text-dark fw-bold">+ เพิ่มข่าวสาร</a>
+    <a href="{{ route('admin.news.create') }}"  class="btn btn-light text-success fw-bold btn-sm px-3 py-1">+ เพิ่มข่าวสาร</a>
 </div>
 
 @if (session('success'))
@@ -64,7 +64,6 @@
             </table>
         </div>
 
-        {{-- ✅ ใช้ pagination แบบ custom --}}
         <div class="d-flex justify-content-center mt-4">
             {{ $allNews->appends(request()->query())->links('vendor.pagination.custom') }}
         </div>

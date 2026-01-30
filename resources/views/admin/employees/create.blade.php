@@ -6,7 +6,7 @@
     <div class="container-fluid">
         <div class="card card-primary">
             <div class="text-white mb-0" style="background-color:#ff69b4;">
-                <h3 class="card-title" >กรอกข้อมูลพนักงานใหม่</h3>
+                <h3 class="card-title">กรอกข้อมูลพนักงานใหม่</h3>
             </div>
             <form action="{{ route('admin.employees.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
@@ -44,9 +44,9 @@
                     <div class="mt-3">
                         <label>สิทธิ์การใช้งาน (Role)</label>
                         <select name="role" class="form-control @error('role') is-invalid @enderror">
-                            <option value="employee" {{ old('role')=='employee' ? 'selected' : '' }}>Employee</option>
+                            <option value="employee" {{ old('role')=='employee' ? 'selected' : '' }}>พนักงาน</option>
                             <option value="admin" {{ old('role')=='admin' ? 'selected' : '' }}>Admin</option>
-                            <option value="dean" {{ old('role')=='dean' ? 'selected' : '' }}>Dean</option>
+                            <option value="dean" {{ old('role')=='dean' ? 'selected' : '' }}>คณบดี</option>
                         </select>
                         @error('role') <span class="text-danger">{{ $message }}</span> @enderror
                     </div>
@@ -89,7 +89,10 @@
                         <input type="file" name="profile_image" id="profile_image" class="form-control @error('profile_image') is-invalid @enderror" accept="image/*">
                         @error('profile_image') <span class="text-danger">{{ $message }}</span> @enderror
                         <div class="mt-2">
-                            <img id="image_preview" src="https://placehold.co/150x150/EFEFEF/AAAAAA?text=Preview" class="img-thumbnail" style="max-height:150px;">
+                            <img id="image_preview" 
+                                 src="{{ old('profile_image') ? asset('storage/' . old('profile_image')) : 'https://cdn-icons-png.flaticon.com/512/149/149071.png' }}" 
+                                 class="img-thumbnail" 
+                                 style="max-height:150px;">
                         </div>
                     </div>
                 </div>
@@ -108,12 +111,16 @@
 <script>
 document.getElementById('profile_image').addEventListener('change', function(e){
     const file = e.target.files[0];
+    const preview = document.getElementById('image_preview');
     if(file){
         const reader = new FileReader();
         reader.onload = function(event){
-            document.getElementById('image_preview').src = event.target.result;
+            preview.src = event.target.result;
         };
         reader.readAsDataURL(file);
+    } else {
+        // ถ้าไม่ได้เลือกไฟล์ ให้กลับไปเป็นไอคอนคน
+        preview.src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
     }
 });
 </script>

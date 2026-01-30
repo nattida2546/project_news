@@ -25,13 +25,13 @@ class NewsMail extends Mailable
 
     public function build()
     {
-        return $this->subject('📰 ข่าวใหม่จาก SCIENQ NEWS: ' . $this->title)
+        return $this->subject('📰 ข่าวใหม่จาก SCIENG NEWS: ' . $this->title)
                     ->markdown('emails.news')
                     ->with([
                         'title' => $this->title,
                         'content' => $this->content,
                         'link' => $this->link,
-                        'major' => $this->major, // ✅ ส่งสาขาไปด้วย
+                        'major' => $this->major, // ✅ ส่งค่า major ไปยัง blade
                     ]);
     }
 }

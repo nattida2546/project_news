@@ -14,7 +14,7 @@
             margin: 0;
         }
 
-        /* ✅ sidebar fix */
+        /* Sidebar */
         .sidebar {
             width: 250px;
             background: #000000;
@@ -23,17 +23,17 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            height: 100vh; /* sidebar คงที่ไม่ยืด */
-            position: fixed; /* sidebar ล็อคซ้าย */
+            height: 100vh;
+            position: fixed;
             top: 0;
             left: 0;
-            overflow-y: auto; /* scroll ได้ถ้าเมนูยาว */
+            overflow-y: auto;
         }
 
-        /* ✅ content ชดเชย sidebar */
+        /* Content */
         .main-content {
             flex-grow: 1;
-            margin-left: 250px; /* ชดเชยความกว้าง sidebar */
+            margin-left: 250px;
             display: flex;
             flex-direction: column;
         }
@@ -62,7 +62,7 @@
             font-weight: bold;
         }
 
-        /* ✅ Dropdown */
+        /* Dropdown */
         .custom-dropdown {
             background-color: #061733 !important;
             border: none;
@@ -84,7 +84,7 @@
 </head>
 <body>
 
-    <!-- Sidebar -->
+   
     <div class="sidebar p-3">
         <div>
             <div class="text-center mb-4">
@@ -94,21 +94,20 @@
                         class="rounded-circle mb-2"
                         style="object-fit: cover;">
                 @else
-                    <img src="https://placehold.co/100x100/EFEFEF/AAAAAA?text=U"
-                        alt="no image" width="100" height="100"
-                        class="rounded-circle mb-2">
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                        alt="default profile" width="100" height="100"
+                        class="rounded-circle mb-2"
+                        style="object-fit: cover;">
                 @endif
                 <div>
                     <span>{{ Auth::user()->name ?? Auth::user()->firstname ?? 'Admin' }}</span>
                 </div>
             </div>
 
-            <!-- Dashboard -->
             <a href="{{ route('admin.dashboard') }}" class="{{ Request::is('admin/dashboard*') ? 'active' : '' }}">
                 <i class="fas fa-chart-line fa-fw me-2"></i> รายงานภาพรวม
             </a>
 
-            <!-- ✅ Dropdown จัดการข่าวสาร -->
             <div class="dropdown w-100 mt-2">
                 <button class="btn w-100 text-start dropdown-toggle {{ Request::is('admin/news*') ? 'active' : '' }}"
                         type="button" id="dropdownNews" data-bs-toggle="dropdown" aria-expanded="false"
@@ -121,7 +120,7 @@
                     </li>
                     <li><hr class="dropdown-divider bg-light"></li>
                     @php
-                        $categories = ['ประชาสัมพันธ์','งานวิจัย','บริการวิชาการ','นวัตกรรม','กิจกรรม','ทุนการศึกษา'];
+                        $categories = ['ประชาสัมพันธ์','งานวิจัย','บริการวิชาการ','นวัตกรรม','กิจกรรม','ทุนวิจัย'];
                     @endphp
                     @foreach($categories as $cat)
                         <li>
@@ -133,28 +132,27 @@
                 </ul>
             </div>
 
-            <!-- Employees -->
             <a href="{{ route('admin.employees.index') }}" class="{{ Request::is('admin/employees*') ? 'active' : '' }}">
                 <i class="fas fa-users fa-fw me-2"></i> จัดการเจ้าหน้าที่
             </a>
 
-            <!-- Banners -->
             <a href="{{ route('admin.banners.index') }}" class="{{ Request::is('admin/banners*') ? 'active' : '' }}">
                 <i class="fas fa-tags fa-fw me-2"></i> จัดการแบนเนอร์
             </a>
-
-            <!-- Documents -->
             <a href="{{ route('admin.documents.index') }}" class="{{ Request::is('admin/documents*') ? 'active' : '' }}">
                 <i class="fas fa-database fa-fw me-2"></i> คลังข้อมูล
             </a>
 
-            <!-- Summary -->
             <a href="{{ route('admin.summary.index') }}" class="{{ Request::is('admin/summary*') ? 'active' : '' }}">
                 <i class="fas fa-file-alt fa-fw me-2"></i> คลังข่าว
             </a>
+           
+            <a href="{{ route('profile.show') }}" class="{{ Request::is('profile') ? 'active' : '' }}">
+                <i class="fas fa-gear fa-fw me-2"></i> ตั้งค่าโปรไฟล์
+            </a>
+            
         </div>
 
-        <!-- Logout -->
         <div class="logout-container">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -165,7 +163,6 @@
         </div>
     </div>
 
-    <!-- Main Content -->
     <main class="main-content">
         <div class="content-wrapper">
             @yield('content')

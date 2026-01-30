@@ -45,10 +45,9 @@
                             </div>
                         @endif
 
-                        {{-- 📰 เนื้อหาภายในการ์ด --}}
+                       
                         <div class="card-body d-flex flex-column">
 
-                            {{-- 🧾 ชื่อข่าว --}}
                             <p class="fw-bold mb-2 text-dark">{{ $news->title }}</p>
 
                             {{-- 📅 วันที่ + ปุ่มอ่านเพิ่มเติม --}}

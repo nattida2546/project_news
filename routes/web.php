@@ -12,6 +12,9 @@ use App\Http\Controllers\Dean\DashboardController as DeanDashboardController;
 use App\Http\Controllers\PublicSite\RequestController as PublicRequestController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
 use App\Http\Controllers\Admin\TestMailController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\ProfileController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,11 +34,11 @@ Route::get('/calendar', [PublicNewsController::class, 'calendar'])->name('public
 Route::get('/contact', [PublicNewsController::class, 'contact'])->name('public.contact');
 Route::get('/search', [PublicNewsController::class, 'search'])->name('public.search');
 Route::get('/request-success', [PublicNewsController::class, 'requestSuccess'])->name('public.request-success');
+
 Route::prefix('requests')->name('public.request.')->group(function () {
     Route::get('/create/{dean}', [PublicRequestController::class, 'create'])->name('create');
     Route::post('/store', [PublicRequestController::class, 'store'])->name('store');
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +49,17 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// ลืมรหัสผ่าน (ไม่ส่งอีเมล)
+Route::get('password/reset', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('password.reset.update');
+
+
+// เปลี่ยนรหัสผ่าน (ผู้ใช้ล็อกอินแล้ว)
+Route::middleware(['auth:employees'])->group(function () {
+    Route::get('/password/change', [AuthController::class, 'showChangeForm'])->name('password.change');
+    Route::post('/password/change', [AuthController::class, 'changePassword'])->name('password.change.post');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Dashboards (เฉพาะ login)
@@ -55,6 +69,10 @@ Route::middleware(['auth:employees'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/employee/dashboard', [EmployeeDashboardController::class, 'index'])->name('employee.dashboard');
     Route::get('/dean/dashboard', [DeanDashboardController::class, 'index'])->name('dean.dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 /*
@@ -70,13 +88,10 @@ Route::middleware(['auth:employees'])->prefix('admin')->name('admin.')->group(fu
     Route::resource('documents', DocumentController::class)->except(['show','edit','update']);
     Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::get('summary', [\App\Http\Controllers\Admin\SummaryController::class, 'index'])->name('summary.index');
+
+    // Route ทดสอบส่งอีเมล
+    Route::get('test-mail', [TestMailController::class, 'sendTestMail'])->name('test.mail');
 });
-
-
-// 📧 Route สำหรับทดสอบส่งอีเมลจริง
-Route::get('/admin/test-mail', [TestMailController::class, 'sendTestMail'])
-    ->name('admin.test.mail')
-    ->middleware('auth:employees'); // ให้แอดมินที่ล็อกอินเท่านั้นใช้งานได้
 
 /*
 |--------------------------------------------------------------------------

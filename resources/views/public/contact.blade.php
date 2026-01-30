@@ -7,28 +7,35 @@
     </div>
     <div class="row g-5 justify-content-center">
         <div class="col-lg-6">
-            <h5 class="fw-bold mb-3">ข้อมูลการติดต่อ</h5>
+            <h5 class="fw-bold mb-3">คณะวิทยาศาสตร์และวิศวกรรมศาสตร์ มหาวิทยาลัยเกษตรศาสตร์ วิทยาเขตเฉลิมพระเกียรติ จังหวัดสกลนคร</h5>
             <div class="d-flex mb-3">
                 <i class="fas fa-map-marker-alt fa-fw mt-1 me-3 text-primary"></i>
                 <div>
                     <strong>ที่อยู่:</strong><br>
-                    59 หมู่ 1 ตำบลเชียงเครือ อำเภอเมืองสกลนคร สกลนคร 47000
+                    5เลขที่ 59/5 หมู่ 1 ถนน วปรอ. 366 ตำบลเชียงเครือ อำเภอเมือง จังหวัดสกลนคร รหัสไปรษณีย์ 47000
                 </div>
             </div>
             <div class="d-flex mb-3">
                 <i class="fas fa-phone fa-fw mt-1 me-3 text-primary"></i>
                 <div>
                     <strong>โทรศัพท์:</strong><br>
-                    042 725 042
+                    08-1739-1541
                 </div>
             </div>
-            <div class="d-flex mb-3">
+             <div class="d-flex mb-3">
+                <i class="fas fa-phone fa-fw mt-1 me-3 text-primary"></i>
+                <div>
+                    <strong>โทรสาร:</strong><br>
+                    042-725-034
+                </div>
+            </div>
+            {{-- <div class="d-flex mb-3">
                 <i class="fas fa-envelope fa-fw mt-1 me-3 text-primary"></i>
                 <div>
                     <strong>อีเมล:</strong><br>
                     prku-csc@ku.th
                 </div>
-            </div>
+            </div> --}}
             
             {{-- Map Placeholder --}}
             <div class="mt-4">

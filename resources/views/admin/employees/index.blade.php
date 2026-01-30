@@ -3,7 +3,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3 p-2 rounded" style="background-color:#ff69b4;">
     <h4 class="text-white mb-0">จัดการข้อมูลพนักงาน</h4>
-    <a href="{{ route('admin.employees.create') }}" class="btn btn-success text-white fw-bold">+ เพิ่มพนักงาน</a>
+    <a href="{{ route('admin.employees.create') }}"  class="btn btn-light text-success fw-bold btn-sm px-3 py-1">+ เพิ่มพนักงาน</a>
 </div>
 
 <!-- 🔎 ฟอร์มค้นหา -->
@@ -66,8 +66,9 @@
                                      alt="Profile" width="50" class="rounded-circle"
                                      style="height: 50px; object-fit: cover;">
                             @else
-                                <img src="https://placehold.co/50x50/EFEFEF/AAAAAA?text=No+Img"
-                                     alt="no image" class="rounded-circle">
+                                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                                     alt="Default Profile" width="50" class="rounded-circle"
+                                     style="height: 50px; object-fit: cover;">
                             @endif
                         </td>
                         <td>{{ $employee->firstname }} {{ $employee->lastname }}</td>

@@ -20,20 +20,20 @@
             <form action="{{ route('employee.news.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
-                {{-- หัวข้อข่าว --}}
+                {{-- 📰 หัวข้อข่าว --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">หัวข้อข่าว</label>
                     <input type="text" class="form-control" name="title" value="{{ old('title') }}" required>
                 </div>
 
-                {{-- หมวดหมู่หลัก --}}
+                {{-- 📚 หมวดหมู่หลัก --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">หมวดหมู่</label>
                     <input type="text" class="form-control" value="{{ $category }}" disabled>
                     <input type="hidden" name="category" value="{{ $category }}">
                 </div>
 
-                {{-- หมวดหมู่ย่อย --}}
+                {{-- 🏷️ หมวดหมู่ย่อย --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">หมวดหมู่ย่อย</label>
                     <select class="form-select" name="subcategory">
@@ -46,20 +46,62 @@
                     </select>
                 </div>
 
-                {{-- เนื้อหา --}}
+                {{-- ✏️ เนื้อหา --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">เนื้อหา</label>
                     <textarea class="form-control" name="content" rows="6" required>{{ old('content') }}</textarea>
                 </div>
 
-                {{-- เอกสารแนบ --}}
+                {{-- 🎯 เลือกสาขาที่ต้องการส่งข่าวถึง --}}
+                <div class="mb-3">
+                    <label class="form-label fw-bold">เลือกสาขาที่ต้องการส่งข่าวถึง (ถ้ามี)</label>
+                    <div class="form-check">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               name="target_major[]" 
+                               value="วิศวกรรมคอมพิวเตอร์"
+                               id="major_com"
+                               {{ in_array('วิศวกรรมคอมพิวเตอร์', old('target_major', [])) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="major_com">วิศวกรรมคอมพิวเตอร์</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               name="target_major[]" 
+                               value="วิศวกรรมไฟฟ้า"
+                               id="major_elec"
+                               {{ in_array('วิศวกรรมไฟฟ้า', old('target_major', [])) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="major_elec">วิศวกรรมไฟฟ้า</label>
+                    </div>
+
+                    <small class="text-muted d-block mt-2">
+                        * ถ้าไม่เลือก ระบบจะส่งถึงทุกสาขาโดยอัตโนมัติ
+                    </small>
+                </div>
+
+                {{-- 📅 วันที่เริ่มและสิ้นสุด (เฉพาะกิจกรรม / ทุน) --}}
+                @if (in_array($category, ['กิจกรรม', 'ทุนการศึกษา']))
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">วันที่เริ่มต้น</label>
+                            <input type="date" class="form-control" name="event_start_date" value="{{ old('event_start_date') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">วันที่สิ้นสุด</label>
+                            <input type="date" class="form-control" name="event_end_date" value="{{ old('event_end_date') }}" required>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- 📎 เอกสารแนบ --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">เอกสารแนบ</label>
                     <input type="file" class="form-control" name="document_file"
                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.png">
                 </div>
 
-                {{-- รูปภาพหลัก --}}
+                {{-- 🖼️ รูปภาพหลัก --}}
                 <div class="mb-3">
                     <label class="form-label fw-bold">รูปภาพหลัก</label>
                     <input type="file" class="form-control" name="image" id="mainImageInput" accept="image/*">
@@ -68,16 +110,16 @@
                     </div>
                 </div>
 
-                {{-- ภาพกิจกรรม --}}
+                {{-- 📸 ภาพกิจกรรม --}}
                 <div class="mb-3">
-                    <label class="form-label fw-bold">ภาพกิจกรรม</label>
+                    <label class="form-label fw-bold">ภาพกิจกรรม (อัปโหลดได้หลายภาพ)</label>
                     <div id="activityImagesContainer" class="d-flex flex-wrap gap-2 mb-2"></div>
                     <button type="button" class="btn btn-outline-primary btn-sm" id="addActivityImageBtn">
                         <i class="fas fa-plus"></i> เพิ่มรูปภาพกิจกรรม
                     </button>
                 </div>
 
-                {{-- ปุ่ม --}}
+                {{-- 🔘 ปุ่ม --}}
                 <div class="mt-3 d-flex gap-2">
                     <button type="submit" class="btn btn-success">
                         <i class="fas fa-save me-1"></i> บันทึก

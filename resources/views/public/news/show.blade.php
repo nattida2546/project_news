@@ -94,15 +94,28 @@
                         </div>
                     @endif
 
-                    {{-- 📎 ดาวน์โหลดเอกสารแนบ --}}
-                    <div class="text-center mt-5">
+                    {{-- 📎 กรณีมีเอกสารและไม่มีเอกสารแนบ --}}
+                    {{-- <div class="text-center mt-5">
                         <a href="{{ $news->document_path ? asset('storage/' . $news->document_path) : '#' }}" 
                            target="_blank"
                            class="btn btn-outline-primary px-4 py-2 shadow-sm"
                            id="downloadBtn">
                             <i class="fas fa-file-download me-2"></i> ดาวน์โหลดเอกสารแนบทั้งหมด
                         </a>
-                    </div>
+                    </div> --}}
+
+                    {{-- 📎 ดาวน์โหลดเอกสารแนบ (แสดงเฉพาะเมื่อมีไฟล์) --}}
+                    @if(!empty($news->document_path))
+                        <div class="text-center mt-5">
+                            <a href="{{ asset('storage/' . $news->document_path) }}" 
+                            target="_blank"
+                            class="btn btn-outline-primary px-4 py-2 shadow-sm"
+                            id="downloadBtn">
+                                <i class="fas fa-file-download me-2"></i> ดาวน์โหลดเอกสารแนบทั้งหมด
+                            </a>
+                        </div>
+                    @endif
+
 
                     {{-- <div class="mt-5 me-2 text-secondary">
                         <a href="{{ url()->previous() }}" class="btn btn-secondary px-4 py-2">
@@ -126,12 +139,12 @@
                          style="width: 120px; height: 120px; object-fit: cover;">
                 @endif
 
-                <h5 class="fw-bold text-danger mb-3">รองคณบดี</h5>
+                <h5 class="fw-bold text-danger mb-3">รองคณบดีฝ่ายวิจัยและบริการวิชาการ</h5>
                 <p class="small text-muted mb-2">
                     {{ $dean->department ?? 'คณะวิทยาศาสตร์และวิศวกรรมศาสตร์ มหาวิทยาลัยเกษตรศาสตร์' }}
                 </p>
 
-                <a href="{{ route('public.request.create', $dean->id ?? 1) }}" class="btn btn-danger mt-2">
+                <a href="{{ route('public.request.create', $dean->id ?? 1) }}" class="btn btn-danger mt-2" >
                     <i class="fas fa-envelope"></i> ส่งคำร้อง
                 </a>
             </div>
